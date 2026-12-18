@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1b2a">
+<title>أذاني</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d1b2a;color:#eef;font-family:sans-serif;padding:0 12px 24px;transition:background .5s}
+body.theme-shaaban{background:linear-gradient(150deg,#172b43,#26385b)}
+body.theme-ramadan{background:linear-gradient(150deg,#102b35,#183e4a 55%,#342c50)}
+body.theme-eid{background:linear-gradient(150deg,#263b31,#3e5136 55%,#5a4528)}
+body.theme-muharram{background:linear-gradient(150deg,#171923,#29222c)}
+body.theme-safar{background:linear-gradient(150deg,#20202a,#34303a)}
+#welcome{min-height:78vh;display:none;align-items:center;justify-content:center}
+#welcome.on{display:flex}
+.welcome-card{width:100%;max-width:440px;text-align:center;background:#1b2d45;border:1px solid #ffffff18;border-radius:22px;padding:24px 18px;box-shadow:0 14px 35px #0005}
+.welcome-card h2{color:#f0c86a;margin:4px 0 10px}
+.welcome-card p{color:#cbd7e5;line-height:1.8}
+.welcome-card button{margin:8px 0;padding:16px;font-size:18px}
+#schoolWrap{display:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px}
+header .t{text-align:center;flex:1}
+#greg{font-size:14px;color:#cde}#hij{font-size:19px;color:#f0c86a;font-weight:bold}
+#mbtn{width:42px;height:42px;border-radius:50%;background:#1b2d45;color:#f0c86a;font-size:22px;padding:0;margin:0;font-weight:bold}
+.sp{width:42px}
+#menu{position:fixed;top:58px;right:12px;width:190px;background:#1b2d45;border-radius:14px;box-shadow:0 8px 24px #0009;padding:6px;z-index:10;display:none}
+#menu.on{display:block}
+#menu button{background:none;color:#eef;text-align:right;margin:0;padding:12px;border-radius:10px;font-weight:normal;font-size:16px}
+#menu button:active{background:#24405f}
+.c{background:#1b2d45;border-radius:16px;padding:14px;margin:10px 0;line-height:1.9}
+h3{margin:0 0 8px;color:#f0c86a;font-size:17px}
+.r{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff14;padding:8px 0}
+.r:last-child{border:0}.n{color:#7fe0a8;font-weight:bold}
+button,select,input[type=number],input[type=file]{font:inherit;border-radius:12px;border:0;padding:12px;margin:5px 0;width:100%}
+select,input[type=number]{background:#24405f;color:#fff}
+button{background:#f0c86a;color:#111;font-weight:bold}
+button.g{background:#2d4a6d;color:#fff}
+label{display:flex;align-items:center;gap:10px;padding:8px 0}
+label input{width:22px;height:22px;margin:0}
+small{color:#9ab}
+section{display:none}section.on{display:block}
+.big{text-align:center;padding:20px 14px}
+#nl{color:#9ab;font-size:14px}#nt{font-size:30px;color:#f0c86a;font-weight:bold}#nc{font-size:46px;font-weight:bold;letter-spacing:1px;direction:ltr}
+#st{font-size:13px;margin-top:6px}
+details{margin-top:8px}summary{padding:10px 0;color:#f0c86a;font-weight:bold}
+#count{font-size:56px;text-align:center}
+</style></head><body>
+
+<header>
+ <button id="mbtn" onclick="toggleMenu(event)">⋮</button>
+ <div class="t"><div id="greg"></div><div id="hij"></div></div>
+ <div class="sp"></div>
+</header>
+<div id="menu">
+ <button onclick="go('home')">🕌 الأوقات</button>
+ <button onclick="go('quran')">📖 القرآن</button>
+ <button onclick="go('tasbih')">📿 المسبحة</button>
+ <button onclick="go('events')">🌙 المناسبات</button>
+ <button onclick="go('set')">⚙️ الإعدادات</button>
+</div>
+
+<section id="welcome">
+ <div class="welcome-card">
+  <div style="font-size:42px">🕌</div>
+  <h2>مرحباً بك في أذاني</h2>
+  <p>اختار المذهب حتى نضبط مواقيت الصلاة والإمساك والتقويم والمناسبات حسب اختيارك. تگدر تغيّره بعدين من الإعدادات.</p>
+  <button onclick="chooseSect('sunni')">المذهب السني</button>
+  <button class="g" onclick="chooseSect('shia')">المذهب الشيعي</button>
+ </div>
+</section>
+
+<section id="home" class="on">
+ <div class="c big"><div id="nl">الأذان القادم</div><div id="nt">-</div><div id="nc">-</div><div id="st"></div></div>
+ <div class="c" id="times"></div>
+ <small style="display:block;text-align:center;margin:6px 0">المواقيت تُحسب فلكياً حسب موقعك وطريقة المذهب المختار، وقد تختلف دقائق عن إعلان الجهة الدينية المحلية ورؤية الهلال.</small>
+ <div class="c" id="ram" style="display:none"></div>
+ <button class="g" onclick="askNotif()">🔔 تفعيل الإشعارات</button>
+ <button class="g" onclick="stop()">⏹ إيقاف الصوت</button>
+</section>
+
+<section id="quran">
+ <div class="c"><h3>القرآن الكريم</h3>
+  القارئ (يحتاج نت)<select id="qari"></select>
+  السورة<select id="sura"></select>
+  <button onclick="play('quran')">▶ تشغيل</button><button class="g" onclick="stop()">⏹ إيقاف</button>
+  <label><input type="checkbox" id="pre"> تشغيل تلقائي قبل الأذان بـ10 دقايق</label>
+  <details><summary>ملف تلاوة من تلفونك</summary><input type="file" accept="audio/*" onchange="save('quran',this)"><button class="g" onclick="clearQ()">الرجوع للقارئ المختار</button><div id="qmsg"></div></details>
+ </div>
+ <div class="c"><h3>الأحاديث النبوية</h3><div id="had"></div></div>
+</section>
+
+<section id="tasbih">
+ <div class="c"><h3>المسبحة</h3><div id="count">0</div><button onclick="tap()">سبّح</button><button class="g" onclick="cnt=-1;tap()">تصفير</button></div>
+</section>
+
+<section id="events"><div class="c"><h3>المناسبات</h3><div id="ev"></div><small>التواريخ تقريبية وتعتمد على رؤية الهلال</small></div></section>
+
+<section id="set">
+ <div class="c"><h3>الموقع والمذهب</h3>
+  المذهب<select id="sect"><option value="shia">شيعي (جعفري)</option><option value="sunni">سني</option></select>
+  <div id="schoolWrap">طريقة حساب العصر للمذهب السني<select id="school"><option value="shafii">شافعي / مالكي / حنبلي</option><option value="hanafi">حنفي</option></select></div>
+  المحافظة<select id="city"></select>
+  <button class="g" onclick="gps()">📍 تحديد موقعي GPS</button></div>
+ <div class="c"><h3>المؤذن</h3>
+  <select id="mz"></select>
+  <button onclick="play('adhan')">▶ جرب</button><button class="g" onclick="stop()">⏹ إيقاف</button>
+  <button class="g" onclick="checkMz()">🔍 فحص المؤذنين (✅ يشتغل / ❌ لا)</button>
+  <button class="g" onclick="cache()">⬇ حفظه للتشغيل بدون نت</button><div id="cmsg"></div>
+  <details><summary>ملف أذان من تلفونك</summary><input type="file" accept="audio/*" id="afile" onchange="save('adhan',this)"><button id="apick" style="display:none" onclick="window.Android.pickAdhan()">📂 اختيار ملف الأذان</button><button class="g" onclick="clearA()">الرجوع للمؤذن المختار</button></details></div>
+ <div class="c"><h3>الشاشة</h3>
+  <label><input type="checkbox" id="awake"> إبقاء الشاشة شغالة والتطبيق مفتوح</label></div>
+ <div class="c"><details><summary>إعدادات متقدمة</summary>
+  تعديل التاريخ الهجري (يوم)<select id="hoff"><option>-2</option><option>-1</option><option selected>0</option><option>1</option><option>2</option></select>
+  تعديل أوقات الصلاة (دقايق)<input type="number" id="moff" value="0">
+  <button class="g" onclick="testLater()">⏱ تجربة الأذان بعد دقيقة</button><div id="msg"></div></details></div>
+</section>
+
+<script>
+window.__upd=()=>{if(document.getElementById('updbar'))return;const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#f0c86a;color:#000;padding:12px;text-align:center;font-weight:700';b.textContent='🔄 أكو تحديث جديد، اضغط هنا للتحديث';b.onclick=()=>window.Android.applyUpdate();document.body.appendChild(b)};
+if(window.Android&&window.Android.ready)window.Android.ready();
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ====================== الجسر مع برنامج التحويل ======================
+   ⚠️ أسماء الدوال هنا (Android.scheduleAlarms وغيرها) أسماء مؤقتة.
+   بدّلها بالأسماء الحقيقية اللي يعطيك إياها برنامج HTML to APK.
+   إذا الدوال مو موجودة، الكود يتجاهلها وما ينكسر شي. */
+const NATIVE={
+ ok:()=>!!(window.Android&&window.Android.scheduleAlarms),
+ schedule:items=>{try{if(NATIVE.ok())window.Android.scheduleAlarms(JSON.stringify(items))}catch(e){}},
+ sticky:(title,body)=>{try{if(window.Android&&window.Android.showOngoing)window.Android.showOngoing(title,body)}catch(e){}}
+};
+
+/* ====================== القائمة (3 نقاط) ====================== */
+function toggleMenu(e){e.stopPropagation();$('menu').classList.toggle('on')}
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('menu').classList.remove('on');scrollTo(0,0)}
+function chooseSect(s){$('sect').value=s;put('sect',s);$('hoff').value=get('hoff_'+s,'0');$('welcome').classList.remove('on');$('home').classList.add('on');fillMz();syncAdhan();syncSchool();drawHadith();draw();resched()}
+document.addEventListener('click',()=>$('menu').classList.remove('on'));
+
+/* ====================== الإعدادات ====================== */
+const cities={"بغداد":[33.31,44.37],"البصرة":[30.51,47.78],"نينوى":[36.34,43.13],"أربيل":[36.19,44.01],"النجف":[32.00,44.34],"كربلاء":[32.62,44.02],"بابل":[32.48,44.43],"ذي قار":[31.05,46.26],"ميسان":[31.84,47.14],"المثنى":[31.31,45.28],"القادسية":[31.99,44.93],"واسط":[32.51,45.82],"ديالى":[33.75,44.64],"الأنبار":[33.42,43.31],"صلاح الدين":[34.61,43.68],"كركوك":[35.47,44.39],"السليمانية":[35.56,45.43],"دهوك":[36.87,42.99]};
+for(const c in cities)$('city').add(new Option(c,c));$('city').add(new Option('موقعي (GPS)','gps'));
+for(const k of['sect','city','moff']){$(k).value=get(k,$(k).value);$(k).onchange=()=>{put(k,$(k).value);if(k=='sect'){$('hoff').value=get('hoff_'+$('sect').value,'0');fillMz();syncAdhan();drawHadith();syncSchool()}draw();resched()}}
+$('hoff').value=get('hoff_'+$('sect').value,'0');
+$('hoff').onchange=()=>{put('hoff_'+$('sect').value,$('hoff').value);draw();resched()};
+$('school').value=get('school','shafii');
+$('school').onchange=()=>{put('school',$('school').value);draw();resched()};
+function syncSchool(){$('schoolWrap').style.display=$('sect').value=='sunni'?'block':'none'}
+$('pre').checked=get('pre','1')=='1';$('pre').onchange=()=>{put('pre',$('pre').checked?'1':'0');resched()};
+$('awake').checked=get('awake','1')=='1';$('awake').onchange=()=>{put('awake',$('awake').checked?'1':'0');keepAwake()};
+
+/* ====================== حساب الأوقات ====================== */
+const R=Math.PI/180,sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),fix=(a,m)=>((a%m)+m)%m;
+function sun(jd){const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-.00000036*D,ra=fix(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24);return{d:Math.asin(sin(e)*sin(L))/R,eq:fix(q/15-ra+12,24)-12}}
+function pos(){if($('city').value=='gps'){const p=get('gps');if(p)return p.split(',').map(Number)}return cities[$('city').value]||cities['بغداد']}
+function times(date){
+ const[lat,lng]=pos(),noonLocal=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12),tz=-noonLocal.getTimezoneOffset()/60;
+ const jd=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12)/864e5+2440587.5-lng/360,s=sun(jd),noon=12+tz-lng/15-s.eq;
+ const T=alt=>Math.acos((sin(alt)-sin(lat)*sin(s.d))/(cos(lat)*cos(s.d)))/R/15;
+ const shia=$('sect').value=='shia';
+ const factor=shia?1:(get('school','shafii')=='hanafi'?2:1);
+ const asrAlt=Math.atan(1/(factor+Math.tan(Math.abs(lat-s.d)*R)))/R;
+ const h={fajr:noon-T(shia?-16:-18),sunrise:noon-T(-.833),dhuhr:noon,asr:noon+T(asrAlt),maghrib:noon+T(shia?-4.5:-.833),isha:noon+T(shia?-14:-17)};
+ const o={};for(const k in h)o[k]=new Date(date.getFullYear(),date.getMonth(),date.getDate(),0,Math.round(h[k]*60)+(+$('moff').value||0));return o}
+const names={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const fmt=d=>d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'});
+const PR=()=>['fajr','dhuhr','asr','maghrib','isha'];
+const imsakTime=date=>new Date(times(date).fajr-10*60*1000);
+const hms=s=>`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+/* ====================== التاريخ (تلقائي) ====================== */
+const months=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const hf=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+function hijri(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()+(+$('hoff').value),12),p={};hf.formatToParts(d).forEach(x=>p[x.type]=parseInt(x.value));return{d:p.day,m:p.month,y:p.year}}
+function until(m,d){const n=new Date();for(let i=0;i<400;i++){const h=hijri(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,12));if(h.m==m&&h.d==d)return i}return null}
+
+function draw(){
+ const n=new Date(),t=times(n),h=hijri(n);
+ try{$('greg').textContent=n.toLocaleDateString('ar-IQ-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){$('greg').textContent=n.toLocaleDateString('ar')}
+ $('hij').textContent=`${h.d} ${months[h.m-1]} ${h.y} هـ`;
+ document.body.className='';
+ if(h.m==8)document.body.classList.add('theme-shaaban');
+ if(h.m==9)document.body.classList.add('theme-ramadan');
+ if((h.m==10&&h.d<=3)||(h.m==12&&h.d>=10&&h.d<=13))document.body.classList.add('theme-eid');
+ if(h.m==1)document.body.classList.add('theme-muharram');
+ if(h.m==2)document.body.classList.add('theme-safar');
+ $('times').innerHTML=Object.keys(names).map(k=>`<div class="r"><span>${names[k]}</span><span class="n">${fmt(t[k])}</span></div>`).join('');
+ $('ram').style.display=h.m==9?'block':'none';
+ if(h.m==9)$('ram').innerHTML=`<h3>🌙 رمضان مبارك</h3>تنبيه الإمساك: ${fmt(imsakTime(n))}<br>الفجر (بداية وقت الصوم): ${fmt(t.fajr)}<br>الإفطار: ${fmt(t.maghrib)}<small style="display:block;margin-top:6px">تنبيه الإمساك قبل الفجر بعشر دقائق للتذكير؛ بداية الصوم تكون عند الفجر.</small>`;
+ const common=[["أول رمضان",9,1],["عيد الفطر",10,1],["يوم عرفة",12,9],["عيد الأضحى",12,10],["رأس السنة الهجرية",1,1],["عاشوراء",1,10],["المولد النبوي",3,12],["ليلة الإسراء والمعراج",7,27]];
+ const ev=$('sect').value=='shia'
+  ? common.concat([["ليالي القدر - ليلة 19",9,19],["ليالي القدر - ليلة 21",9,21],["ليالي القدر - ليلة 23",9,23],["وفاة السيدة فاطمة الزهراء",3,13],["مولد الإمام علي",7,13],["منتصف شعبان - مولد الإمام المهدي",8,15],["الأربعين",2,20],["عيد الغدير",12,18],["المباهلة",12,24],["المولد النبوي (17)",3,17]])
+  : common.concat([["ليلة القدر (تحرّي الليالي الوترية)",9,27],["منتصف شعبان",8,15]]);
+ $('ev').innerHTML=ev.map(([a,m,d])=>[a,until(m,d)]).filter(x=>x[1]!==null).sort((a,b)=>a[1]-b[1]).map(([a,i])=>`<div class="r"><span>${a}</span><span class="n">${i?'باقي '+i+' يوم':'اليوم'}</span></div>`).join('')}
+
+function drawHadith(){
+ const shia=$('sect').value=='shia';
+ const rows=shia
+  ? [["طلب العلم فريضة على كل مسلم","الكافي، وكذلك رُوي في سنن ابن ماجه"]]
+  : [["إنما الأعمال بالنيات","صحيح البخاري"],["لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه","صحيح البخاري وصحيح مسلم"],["خيركم من تعلم القرآن وعلمه","صحيح البخاري"],["المسلم من سلم المسلمون من لسانه ويده","صحيح البخاري"],["الدين النصيحة","صحيح مسلم"],["الكلمة الطيبة صدقة","صحيح البخاري وصحيح مسلم"]];
+ $('had').innerHTML=rows.map(([a,s])=>`<p>${a}<br><small>${s}</small></p>`).join('');
+}
+let cnt=0;function tap(){$('count').textContent=++cnt}
+
+/* ====================== الصوت والملفات ====================== */
+const db=new Promise((ok,no)=>{const q=indexedDB.open('a',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no});
+const files={},player=new Audio();
+const H='https://www.imamhossein.ca/wp-content/uploads/2020/06/';
+/* الأذان السني: روابط مباشرة من archive.org (ثابتة، بدون حماية روابط) */
+const A='https://archive.org/download/';
+const QC=A+'adhanclock-qurancube/Adhan%20Clock%20-%20Quran%20Cube%20-%20Final/';
+const MC=A+'Mp3CollectionAdzan/';
+const MZ={
+ shia:[
+  ['مؤذن زاده الأردبيلي',H+'Azan-Moazenzadeh-Ardebili.mp3'],
+  ['آغاتي',H+'Azan-Aghati.mp3'],
+  ['أذان حرم الإمام الرضا',H+'Azan-Haram-Emam-Reza.mp3'],
+  ['أذان شيعي (أرشيف)',MC+'Adzan%20Syi%27ah.mp3']],
+ sunni:[
+  ['الحرم المكي - علي ملا',QC+'Adhan%201%20-%20Makkah%20-%20Sheikh%20Ali%20Mulla%20-%20High%20Q.mp3'],
+  ['الحرم المدني',QC+'Adhan%2010%20-%20Madina%20.mp3'],
+  ['مشاري العفاسي',QC+'Adhan%203%20-%20Mishary%20Al%20Afasy.mp3'],
+  ['فجر - مشاري العفاسي',QC+'Fajr%201%20-%20Mishary%20.mp3'],
+  ['فجر - الحرم المكي',QC+'Fajr%203%20-%20Makkah%20QC.mp3'],
+  ['محمد الغزالي',QC+'Adhan%206%20-%20Mohammed%20Ghazali%20.mp3'],
+  ['أحمد خوجة',QC+'Adhan%2014%20-%20Ahmad%20Khoja.mp3'],
+  ['حسين شحات',QC+'Adhan%2013%20-%20Hussain%20shahat.mp3'],
+  ['جنيد جبتي',QC+'Adhan%204%20-%20Junaid%20Chapti.mp3'],
+  ['آدم جي',QC+'Adhan%205%20-%20Adam%20G%20.mp3'],
+  ['العوسي',QC+'Adhan%207%20-%20Al%20Ossi%20.mp3'],
+  ['مولان كورتيشي (كوسوفو)',QC+'Adhan%208%20-%20Mevlan%20Kurtishi.mp3'],
+  ['فيصل لطيف',QC+'Adhan%209%20-%20Faisal%20Latif.mp3'],
+  ['محمد طه الجنيد',MC+'Adzan%20-%20Muhammad%20Taha%20Al-Junaid.mp3'],
+  ['عبد الباسط',MC+'Adzan-Abdel%20Baset.mp3'],
+  ['المسجد الأقصى',MC+'alaqsa_adhaan_2.mp3'],
+  ['مصر (القاهرة)',MC+'Adzan%20%28Egypt%29.mp3'],
+  ['مصطفى أوزجان (تركيا)',MC+'adzan_turki.mp3'],
+  ['سوريا',MC+'adzan-syria.mp3'],
+  ['الإمارات',MC+'Adzan%20-%20Uea.mp3'],
+  ['اليمن (فجر)',MC+'Adzan-Yaman-Subuh.mp3'],
+  ['البوسنة',MC+'Adzan%20-%20Bosnia.mp3']]
+};
+const mzKey=()=>'m_'+$('sect').value+$('mz').value;
+function fillMz(){$('mz').innerHTML='';MZ[$('sect').value].forEach((m,i)=>$('mz').add(new Option(m[0],i)));const v=get('mz'+$('sect').value,'0');$('mz').value=+v<MZ[$('sect').value].length?v:'0'}
+function url(k){return k=='adhan'?MZ[$('sect').value][$('mz').value][1]:QR[$('qari').value][1]+String($('sura').value).padStart(3,'0')+'.mp3'}
+"الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(',').forEach((n,i)=>$('sura').add(new Option(i+1+'. '+n,i+1)));
+$('sura').value=get('sura','36');$('sura').onchange=()=>{put('sura',$('sura').value);resched()};
+const QR=[['مشاري العفاسي','https://server8.mp3quran.net/afs/'],['عبد الباسط','https://server7.mp3quran.net/basit/'],['المنشاوي','https://server10.mp3quran.net/minsh/'],['ناصر القطامي','https://server6.mp3quran.net/qtm/'],['إبراهيم الأخضر','https://server6.mp3quran.net/akdr/']];
+QR.forEach((q,i)=>$('qari').add(new Option(q[0],i)));$('qari').value=get('qari','0');if(+$('qari').value>=QR.length)$('qari').value='0';$('qari').onchange=()=>{put('qari',$('qari').value);stop();drop('quran');resched()};
+fillMz();syncSchool();$('mz').onchange=()=>{put('mz'+$('sect').value,$('mz').value);$('cmsg').textContent='';syncAdhan()};
+const load=(d,k)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>{if(q.result)files[k]=URL.createObjectURL(q.result)}};
+function drop(k){delete files[k];db.then(d=>d.transaction('f','readwrite').objectStore('f').delete(k))}
+function clearA(){drop('adhan');syncAdhan();$('cmsg').textContent='تم'}function clearQ(){drop('quran');$('qmsg').textContent='تم'}
+async function cache(){const k=mzKey();try{const x=await fetch(url('adhan'));if(!x.ok)throw 0;const b=await x.blob();if(!/audio|octet/.test(b.type))throw 0;files[k]=URL.createObjectURL(b);(await db).transaction('f','readwrite').objectStore('f').put(b,k);$('cmsg').textContent='✅ انحفظ، جربه والنت طافي'}catch(e){$('cmsg').textContent='❌ ما انحفظ. نزّل الملف واختاره من تلفونك'}}
+db.then(d=>{const ks=['adhan','quran'];for(const s in MZ)MZ[s].forEach((_,i)=>ks.push('m_'+s+i));ks.forEach(k=>load(d,k))}).catch(()=>{});
+function save(k,el){const f=el.files[0];if(!f)return;files[k]=URL.createObjectURL(f);db.then(d=>d.transaction('f','readwrite').objectStore('f').put(f,k));play(k)}
+function syncAdhan(){if(NATIVE.ok())window.Android.setAdhan($('sect').value,url('adhan'))}
+player.addEventListener('playing',()=>{if(NATIVE.ok())window.Android.playing(true)});
+for(const e of['pause','ended','error'])player.addEventListener(e,()=>{if(NATIVE.ok()&&player.paused)window.Android.playing(false)});
+function play(k){player.src=files[k]||(k=='adhan'&&files[mzKey()])||url(k);player.play().then(()=>$('msg').textContent='').catch(e=>{if(e.name=='AbortError')return;if(k=='adhan'){beep();$('msg').textContent='حان وقت الأذان (ملف الأذان ما اشتغل، هاي نغمة بديلة)';return}$('msg').textContent='ما اشتغل الصوت: تأكد من النت أو اختار ملف من تلفونك';alert($('msg').textContent)})}
+let ac,osc=[];const ctx=()=>ac||(ac=new(window.AudioContext||window.webkitAudioContext)());
+addEventListener('click',()=>{try{ctx().resume()}catch(e){}keepAwake()});
+function beep(){const c=ctx();for(let i=0;i<20;i++){const o=c.createOscillator();o.frequency.value=i%2?660:880;o.connect(c.destination);o.start(c.currentTime+i*.6);o.stop(c.currentTime+i*.6+.4);osc.push(o)}}
+function stop(){if(NATIVE.ok())window.Android.stopSound();player.pause();osc.forEach(o=>{try{o.stop()}catch(e){}});osc=[]}
+function testLater(){if(NATIVE.ok()){window.Android.testAdhan(60);$('msg').textContent='راح يأذن بعد دقيقة، تگدر تسد التطبيق';return}$('msg').textContent='راح يأذن بعد دقيقة';setTimeout(()=>play('adhan'),60000)}
+function gps(){if(!navigator.geolocation)return alert('GPS غير متاح، اختار المحافظة');navigator.geolocation.getCurrentPosition(p=>{put('gps',p.coords.latitude+','+p.coords.longitude);put('city','gps');$('city').value='gps';draw();resched();alert('تم')},()=>alert('ما قدرت أحدد الموقع، اختار المحافظة'),{enableHighAccuracy:true,timeout:20000})}
+
+/* فحص كل المؤذنين على جهازك: ✅ يشتغل / ❌ ما يشتغل */
+function checkMz(){
+ const L=MZ[$('sect').value],o=$('mz').options;let n=0;$('cmsg').textContent='جاري الفحص...';
+ L.forEach((m,i)=>{const a=new Audio();let done=0;
+  const fin=ok=>{if(done)return;done=1;o[i].text=(ok?'✅ ':'❌ ')+m[0];a.removeAttribute('src');if(++n==L.length)$('cmsg').textContent='تم الفحص. اختار مؤذن عليه ✅'};
+  a.preload='metadata';a.onloadedmetadata=()=>fin(1);a.onerror=()=>fin(0);setTimeout(()=>fin(0),15000);a.src=m[1]})}
+
+/* ====================== الإشعارات + الشاشة ====================== */
+function askNotif(){if(NATIVE.ok())return window.Android.askPermissions();if(!('Notification' in window))return alert('الإشعارات غير مدعومة هنا');Notification.requestPermission().then(p=>alert(p=='granted'?'تم تفعيل الإشعارات':'الإشعارات مرفوضة، فعّلها من إعدادات التطبيق'))}
+function notify(title,body,tag,silent){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const o={body,tag,silent:!!silent,renotify:!silent,requireInteraction:true,vibrate:silent?undefined:[300,200,300]};
+ try{(navigator.serviceWorker?navigator.serviceWorker.getRegistration():Promise.resolve()).then(r=>r?r.showNotification(title,o):new Notification(title,o)).catch(()=>{})}catch(e){}
+}
+let wl=null;
+async function keepAwake(){try{if($('awake').checked&&navigator.wakeLock&&!document.hidden&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}else if(!$('awake').checked&&wl){wl.release();wl=null}}catch(e){wl=null}}
+
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* جدولة أذان 7 أيام قدام بالنظام (تشتغل إذا الجسر فوق مضبوط) */
+function resched(){
+ const items=[];
+ for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const t=times(d);
+  for(const k of PR()){const x=+t[k];if(x>Date.now()){
+   items.push({id:items.length+1,type:'adhan',time:x,title:'حان وقت الأذان',body:'أذان '+names[k]});
+   if(k=='fajr'&&hijri(d).m==9)items.push({id:2000+items.length,type:'imsak',time:+imsakTime(d),title:'🌙 تنبيه الإمساك',body:'باقي عشر دقائق على الفجر'});
+   if($('pre').checked)items.push({id:1000+items.length,type:'quran',time:x-6e5,title:'قبل الأذان بـ10 دقايق',body:names[k],url:url('quran')})}}}
+ NATIVE.schedule(items)}
+
+/* ====================== الحلقة الرئيسية ====================== */
+let last=Date.now(),tick=0;
+function nextList(){return[0,1].flatMap(i=>{const d=new Date();d.setDate(d.getDate()+i);const u=times(d);return PR().map(k=>[k,+u[k]])}).filter(a=>a[1]>Date.now()).sort((a,b)=>a[1]-b[1])}
+function loop(){
+ const n=Date.now(),t=times(new Date());
+ for(const k of PR()){const x=+t[k],q=x-6e5;
+  if(x>last&&x<=n&&n-x<18e4){if(!NATIVE.ok())play('adhan');notify('حان وقت الأذان','أذان '+names[k],'adhan')}
+  if($('pre').checked&&q>last&&q<=n&&n-q<18e4&&!NATIVE.ok())play('quran')}
+ const nx=nextList()[0];
+ if(nx){const s=Math.floor((nx[1]-n)/1000),nm=names[nx[0]];
+  $('nt').textContent=nm;$('nc').textContent=hms(s);
+  if(tick%60==0){const b='الساعة '+fmt(new Date(nx[1]))+' · باقي '+hms(s);notify('القادم: '+nm,b,'next',true);NATIVE.sticky('القادم: '+nm,b)}}
+ $('st').innerHTML=NATIVE.ok()?'<span style="color:#7fe0a8">✅ الأذان يشتغل بالخلفية</span>':'<span style="color:#f0c86a">⚠️ الأذان يحتاج التطبيق مفتوح</span>';
+ tick++;last=n}
+setInterval(loop,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loop();keepAwake();draw()}});
+drawHadith();draw();
+const firstRun=!get('sect','');
+if(firstRun){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));$('welcome').classList.add('on')}
+if(NATIVE.ok()){$('afile').style.display='none';$('apick').style.display='block'}
+if(!firstRun){syncAdhan();loop();resched();keepAwake()}
+setInterval(draw,6e4);
+</script></body></html>
